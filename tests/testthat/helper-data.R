@@ -25,3 +25,8 @@ new_tempdir <- function() {
 # Fixtures that deliberately lack title/date/source columns.
 quiet_missing <- function(expr) suppressWarnings(expr, classes = "knewsr_missing_columns")
 partial_news <- function(...) quiet_missing(as_news(...))
+
+kiwi_model <- function() {
+  testthat::skip_if_not_installed("elbird")
+  testthat::skip_if_not(elbird::model_exists(), "Kiwi model not installed")
+}

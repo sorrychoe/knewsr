@@ -23,11 +23,20 @@ devtools::install_github("sorrychoe/knewsr")
 By default, `tokenize_ko()` splits the `keyword` column (such as the
 keyword lists in BigKinds exports) and needs no morphological analyser.
 Data without a keyword column, such as Naver or RSS collections, must be
-tokenized from the title or body (`field = "title"` or `"text"`), which
-needs the MeCab-ko system library, mecab-ko-dic and the `RcppMeCab`
-package. Reading JSON files needs `jsonlite`, collecting from Naver
-needs `httr2` and collecting RSS needs `xml2`. Set the Naver API keys in
-the `NAVER_CLIENT_ID` and `NAVER_CLIENT_SECRET` environment variables.
+tokenized from the title or body (`field = "title"` or `"text"`) with
+one of two morphological analysers, chosen with `engine` or once per
+session with `options(knewsr.engine = "kiwi")`:
+
+| Engine | Package | Setup |
+|----|----|----|
+| `"mecab"` (default) | `RcppMeCab` | MeCab-ko system library and mecab-ko-dic |
+| `"kiwi"` | `elbird` | `install.packages("elbird", repos = "https://mrchypark.r-universe.dev")`, then `elbird::get_model()` once |
+
+Kiwi needs no system installation, which makes it the easier choice on
+Windows and macOS. Reading JSON files needs `jsonlite`, collecting from
+Naver needs `httr2` (and `N2H4` for article bodies) and collecting RSS
+needs `xml2`. Set the Naver API keys in the `NAVER_CLIENT_ID` and
+`NAVER_CLIENT_SECRET` environment variables.
 
 ## Usage
 
@@ -37,7 +46,7 @@ library(knewsr)
 news <- as_news(president_lee_2026_08) |> clean_news()
 #> Detected columns: doc_id <- `뉴스 식별자`, date <- `일자`, source <- `언론사`,
 #> title <- `제목`, keyword <- `키워드`
-# or read_news("folder/"), collect_naver("query"), collect_rss("https://.../rss")
+# or read_news("folder/"), collect_naver("query"), collect_rss(outlet = "hani")
 tokens <- tokenize_ko(news, keep = "source")
 
 count_terms(tokens)
@@ -75,10 +84,10 @@ keyness(tokens, group = "source", target = "조선일보")
 | Step | Functions |
 |----|----|
 | Input | `read_news()`, `read_bigkinds()`, `as_news()` |
-| Collection | `collect_naver()`, `collect_rss()` |
-| Preprocessing | `clean_news()`, `tokenize_ko()`, `ngrams_ko()`, `stopwords_ko()` |
-| Analysis | `count_terms()`, `tf_idf()`, `as_dtm()`, `as_tdm()`, `cooccurrence()`, `keyness()`, `term_trend()`, `summarise_corpus()` |
-| Visualization | `plot_terms()`, `plot_keyness()`, `plot_trend()`, `plot_wordcloud()`, `plot_network()` |
+| Collection | `collect_naver()`, `collect_rss()`, `rss_feeds()` |
+| Preprocessing | `clean_news()`, `normalize_source()`, `dedup_similar()`, `tokenize_ko()`, `ngrams_ko()`, `stopwords_ko()` |
+| Analysis | `count_terms()`, `tf_idf()`, `as_dtm()`, `as_tdm()`, `cooccurrence()`, `keyness()`, `term_trend()`, `count_articles()`, `kwic_ko()`, `count_dictionary()`, `summarise_corpus()` |
+| Visualization | `plot_terms()`, `plot_keyness()`, `plot_trend()`, `plot_volume()`, `plot_wordcloud()`, `plot_network()` |
 
 See `vignette("getting-started", package = "knewsr")` for the full
 workflow.

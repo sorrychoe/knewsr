@@ -4,10 +4,12 @@
 \alias{collect_rss}
 \title{Collect news from RSS or Atom feeds}
 \usage{
-collect_rss(url)
+collect_rss(url = NULL, outlet = NULL)
 }
 \arguments{
 \item{url}{One or more feed URLs or file paths.}
+
+\item{outlet}{One or more outlet keys from \code{\link[=rss_feeds]{rss_feeds()}}, e.g. \code{"hani"}.}
 }
 \value{
 A tibble in the standard news schema with the extra columns
@@ -16,12 +18,23 @@ kept once.
 }
 \description{
 Reads RSS 2.0 or Atom feeds, from URLs or local files, and returns their
-items in the standard news schema. \code{text} is the full content
-(\code{content:encoded}) when the feed provides it, otherwise the summary.
-\code{source} is the feed title. HTML tags are removed.
+items in the standard news schema. Feeds of the outlets in \code{\link[=rss_feeds]{rss_feeds()}}
+can be named by key with \code{outlet}; any other feed URL works as well.
+}
+\details{
+\code{text} is the full content (\code{content:encoded}) when the feed provides it,
+otherwise the summary; HTML tags are removed and summaries that are only
+an image become \code{NA}. \code{source} is the outlet name (see
+\code{\link[=normalize_source]{normalize_source()}}) when the feed belongs to a known outlet, otherwise
+the feed title. Tracking parameters (\verb{utm_*}) are removed from links. A
+warning is raised for feeds whose items carry no date (e.g. Hankyoreh).
 }
 \examples{
 # a trimmed Yonhap News feed (titles and links only)
 feed <- system.file("extdata", "sample_rss.xml", package = "knewsr")
 collect_rss(feed)
+
+\dontrun{
+collect_rss(outlet = c("hani", "khan"))
+}
 }

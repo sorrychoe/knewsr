@@ -39,6 +39,8 @@ jobs:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
+          # elbird (Suggests) is not on CRAN
+          extra-repositories: https://mrchypark.r-universe.dev
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:

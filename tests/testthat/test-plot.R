@@ -21,3 +21,11 @@ test_that("plot helpers validate input", {
   expect_error(plot_terms(data.frame(a = 1)), "not found")
   expect_error(plot_keyness(data.frame(token = "a")), "not found")
 })
+
+test_that("plot_volume draws article counts", {
+  skip_if_not_installed("ggplot2")
+  news <- sample_news()
+  expect_s3_class(plot_volume(count_articles(news, unit = "week")), "ggplot")
+  expect_s3_class(plot_volume(count_articles(news, by = "source", unit = "week")), "ggplot")
+  expect_error(plot_volume(data.frame(date = 1)), "not found")
+})

@@ -53,8 +53,34 @@ news
 naver <- collect_naver("기준금리", n = 300)
 ```
 
+검색 API는 짧은 요약만 줍니다. `content = TRUE`를 주면 네이버 뉴스에 있는 기사의 제목과 본문을
+N2H4 패키지로 기사 페이지에서 가져옵니다. 네이버 robots.txt는 기사 페이지의 자동 수집을 막고 있으므로,
+네이버 이용 약관을 확인하고 적은 양만 수집하세요. 기사 사이에는 `delay`초(기본 1초)를 쉽니다.
+
+```{r, eval = FALSE}
+naver <- collect_naver("기준금리", n = 50, content = TRUE)
+```
+
+RSS는 피드 주소를 직접 주거나, 내장된 언론사 7곳의 키를 `outlet`으로 줍니다.
+
+```{r}
+rss_feeds()
+```
+
+```{r, eval = FALSE}
+collect_rss(outlet = c("hani", "khan", "yna"))
+```
+
 ```{r, eval = requireNamespace("xml2", quietly = TRUE)}
 collect_rss(system.file("extdata", "sample_rss.xml", package = "knewsr"))
+```
+
+중앙일보, 한국일보, 매일경제는 이용할 수 있는 RSS가 없어 목록에 없습니다. 이 언론사 기사가 필요하면
+`collect_naver()` 결과를 언론사로 걸러 씁니다.
+
+```{r, eval = FALSE}
+naver <- collect_naver("기준금리", n = 1000)
+naver[normalize_source(naver$source) %in% c("중앙일보", "한국일보", "매일경제"), ]
 ```
 
 ## 2. 전처리
@@ -64,6 +90,21 @@ collect_rss(system.file("extdata", "sample_rss.xml", package = "knewsr"))
 ```{r}
 news <- clean_news(news)
 summarise_corpus(news, by = "source")
+```
+
+여러 입력을 합치면 같은 언론사가 다른 이름(`chosun.com`, `Chosun Ilbo`, `조선일보`)으로 들어옵니다.
+`normalize_source()`로 하나의 이름으로 맞춥니다.
+
+```{r}
+normalize_source(c("chosun.com", "The Chosun Ilbo", "https://www.hani.co.kr/arti/1.html", "연합"))
+```
+
+통신사 기사 전재나 같은 기사의 수정본처럼 거의 같은 기사는 `dedup_similar()`로 지웁니다.
+`action = "mark"`를 주면 지우지 않고 같은 묶음을 `dup_group` 컬럼으로 표시합니다.
+
+```{r}
+news <- dedup_similar(news, field = "title", threshold = 0.8)
+nrow(news)
 ```
 
 ## 3. 토큰화
@@ -76,12 +117,25 @@ tokens <- tokenize_ko(news, keep = "source")
 tokens
 ```
 
-본문을 직접 분석하려면 시스템에 MeCab-ko와 mecab-ko-dic을 설치하고
-`RcppMeCab` 패키지를 설치합니다.
+제목이나 본문을 직접 분석할 때는 형태소 분석기를 `engine`으로 고릅니다.
+
+| 엔진 | 패키지 | 준비 |
+|---|---|---|
+| `"mecab"` (기본값) | RcppMeCab | 시스템 MeCab-ko와 mecab-ko-dic 설치 |
+| `"kiwi"` | elbird | `install.packages("elbird", repos = "https://mrchypark.r-universe.dev")` 후 `elbird::get_model()` |
+
+두 분석기는 같은 문장도 다르게 나눌 수 있으므로, 한 분석에서는 한 엔진만 쓰세요. 토큰 테이블의
+`"engine"` 속성에 어떤 엔진을 썼는지 남습니다.
 
 ```{r, eval = FALSE}
+# MeCab-ko
 options(knewsr.mecab_dic = "/usr/lib/x86_64-linux-gnu/mecab/dic/mecab-ko-dic")
-tokenize_ko(news, field = "text", pos = "noun")
+tokenize_ko(news, field = "text", engine = "mecab")
+
+# Kiwi: 세션 기본값으로 정해 두기
+options(knewsr.engine = "kiwi")
+tokens_text <- tokenize_ko(news, field = "text", pos = c("NNG", "NNP", "VV"))
+attr(tokens_text, "engine")
 ```
 
 ## 4. 기초 분석
@@ -111,6 +165,32 @@ trend <- term_trend(tokens, news, terms = c("대통령", "정부"), unit = "week
 trend
 ```
 
+보도량 추이와 검색어의 앞뒤 문맥(KWIC):
+
+```{r}
+volume <- count_articles(news, by = "source", unit = "week")
+volume
+kwic_ko(news, "예산", field = "title", window = 10)
+```
+
+사용자 사전으로 이슈나 프레임별 출현을 셉니다.
+
+```{r}
+dict <- list(
+  economy = c("경제", "예산", "금리", "물가"),
+  diplomacy = c("외교", "한미", "정상회담", "관세")
+)
+count_dictionary(tokens, dict, by = "source")
+```
+
+토픽 모델링은 knewsr에 넣지 않았습니다. `as_dtm()`의 결과는 sparse matrix이므로
+stm 같은 패키지에 그대로 넘길 수 있습니다.
+
+```{r, eval = FALSE}
+corpus <- stm::readCorpus(as_dtm(tokens), type = "Matrix")
+fit <- stm::stm(corpus$documents, corpus$vocab, K = 10)
+```
+
 ## 5. 시각화
 
 시각화 함수는 ggplot 객체를 반환합니다. 한글 글꼴은
@@ -120,6 +200,7 @@ trend
 plot_terms(count_terms(tokens), top_n = 15)
 plot_keyness(k, top_n = 10)
 plot_trend(trend)
+plot_volume(count_articles(news, unit = "week"))
 ```
 
 `plot_wordcloud()`(ggwordcloud)와 `plot_network()`(ggraph, igraph)는 해당 패키지가

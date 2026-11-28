@@ -265,10 +265,40 @@ parse_date <- function(x) {
   ymd[!is.na(mon), 2] <- mon[!is.na(mon)]
 
   out <- as.Date(sprintf("%s-%s-%s", ymd[, 1], ymd[, 2], ymd[, 3]), format = "%Y-%m-%d")
+  kst <- kst_date(x)
+  out[!is.na(kst)] <- kst[!is.na(kst)]
   bad <- is.na(out) & !is.na(x) & x != ""
   if (any(bad)) {
     rlang::warn(paste0(sum(bad), " date value(s) could not be parsed and were set to NA, e.g. \"",
                        x[bad][1], "\"."))
   }
   out
+}
+
+# Timestamps with a UTC offset ("... 15:20:00 +0000", "2024-01-02T13:05:00Z")
+# are converted to the calendar date in Korea, where the articles appear.
+# Other values give NA and keep the date as written.
+kst_date <- function(x) {
+  rfc <- regmatches(x, regexec(paste0(
+    "^(?:[A-Za-z]{3},\\s*)?(\\d{1,2})\\s+([A-Za-z]{3})[A-Za-z]*\\s+(\\d{4})\\s+",
+    "(\\d{1,2}):(\\d{2})(?::(\\d{2}))?\\s*([+-]\\d{2}:?\\d{2}|GMT|UTC|Z)$"), x, perl = TRUE))
+  iso <- regmatches(x, regexec(paste0(
+    "^(\\d{4})-(\\d{2})-(\\d{2})[T ](\\d{2}):(\\d{2})(?::(\\d{2}))?(?:\\.\\d+)?\\s*",
+    "(Z|[+-]\\d{2}:?\\d{2})$"), x, perl = TRUE))
+  parts <- Map(function(r, i) {
+    if (length(r)) c(r[4], match(tolower(r[3]), tolower(month.abb)), r[2], r[5:8])
+    else if (length(i)) i[2:8]
+    else rep(NA_character_, 7)
+  }, rfc, iso)
+  p <- matrix(unlist(parts), ncol = 7, byrow = TRUE)
+  if (!length(p)) return(as.Date(rep(NA, length(x))))
+  p[is.na(p[, 6]) | p[, 6] == "", 6] <- "0"
+  off <- sub(":", "", p[, 7])
+  off[off %in% c("Z", "GMT", "UTC")] <- "+0000"
+  off_sec <- ifelse(is.na(off), NA,
+    (as.integer(substr(off, 2, 3)) * 3600 + as.integer(substr(off, 4, 5)) * 60) *
+      ifelse(substr(off, 1, 1) == "-", -1, 1))
+  utc <- as.POSIXct(sprintf("%s-%s-%s %s:%s:%s", p[, 1], p[, 2], p[, 3], p[, 4], p[, 5], p[, 6]),
+                    format = "%Y-%m-%d %H:%M:%S", tz = "UTC") - off_sec
+  as.Date(format(utc, "%Y-%m-%d", tz = "Asia/Seoul"))
 }

@@ -27,9 +27,16 @@ devtools::install_github("sorrychoe/knewsr")
 
 `tokenize_ko()`는 기본적으로 `keyword` 컬럼(BigKinds 내보내기의 `키워드` 등)을 나누므로
 형태소 분석기가 필요 없습니다. 네이버나 RSS로 수집한 데이터처럼 키워드 컬럼이 없으면 제목이나 본문을
-분석해야 하며(`field = "title"` 또는 `"text"`), 이때는 시스템 MeCab-ko, mecab-ko-dic과 `RcppMeCab`
-패키지가 필요합니다.
-JSON 파일은 `jsonlite`, 네이버 수집은 `httr2`, RSS 수집은 `xml2`가 필요합니다.
+분석해야 합니다(`field = "title"` 또는 `"text"`). 형태소 분석기는 두 가지 중에서 `engine` 인자로 고르거나,
+`options(knewsr.engine = "kiwi")`로 세션 기본값을 정합니다.
+
+| 엔진 | 패키지 | 준비 |
+|---|---|---|
+| `"mecab"` (기본값) | `RcppMeCab` | 시스템 MeCab-ko와 mecab-ko-dic 설치 |
+| `"kiwi"` | `elbird` | `install.packages("elbird", repos = "https://mrchypark.r-universe.dev")` 후 `elbird::get_model()` 한 번 실행 |
+
+Kiwi는 시스템 설치가 필요 없어서 Windows와 macOS에서 쓰기 쉽습니다.
+JSON 파일은 `jsonlite`, 네이버 수집은 `httr2`(본문까지 가져오려면 `N2H4`도), RSS 수집은 `xml2`가 필요합니다.
 네이버 API 키는 `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` 환경변수로 설정합니다.
 
 ## 사용법
@@ -38,7 +45,7 @@ JSON 파일은 `jsonlite`, 네이버 수집은 `httr2`, RSS 수집은 `xml2`가 
 library(knewsr)
 
 news <- as_news(president_lee_2026_08) |> clean_news()
-# 또는 read_news("folder/"), collect_naver("검색어"), collect_rss("https://.../rss")
+# 또는 read_news("folder/"), collect_naver("검색어"), collect_rss(outlet = "hani")
 tokens <- tokenize_ko(news, keep = "source")
 
 count_terms(tokens)
@@ -48,10 +55,10 @@ keyness(tokens, group = "source", target = "조선일보")
 | 단계 | 함수 |
 |---|---|
 | 입력 | `read_news()`, `read_bigkinds()`, `as_news()` |
-| 수집 | `collect_naver()`, `collect_rss()` |
-| 전처리 | `clean_news()`, `tokenize_ko()`, `ngrams_ko()`, `stopwords_ko()` |
-| 분석 | `count_terms()`, `tf_idf()`, `as_dtm()`, `as_tdm()`, `cooccurrence()`, `keyness()`, `term_trend()`, `summarise_corpus()` |
-| 시각화 | `plot_terms()`, `plot_keyness()`, `plot_trend()`, `plot_wordcloud()`, `plot_network()` |
+| 수집 | `collect_naver()`, `collect_rss()`, `rss_feeds()` |
+| 전처리 | `clean_news()`, `normalize_source()`, `dedup_similar()`, `tokenize_ko()`, `ngrams_ko()`, `stopwords_ko()` |
+| 분석 | `count_terms()`, `tf_idf()`, `as_dtm()`, `as_tdm()`, `cooccurrence()`, `keyness()`, `term_trend()`, `count_articles()`, `kwic_ko()`, `count_dictionary()`, `summarise_corpus()` |
+| 시각화 | `plot_terms()`, `plot_keyness()`, `plot_trend()`, `plot_volume()`, `plot_wordcloud()`, `plot_network()` |
 
 자세한 흐름은 `vignette("getting-started", package = "knewsr")`를 참고하세요.
 
