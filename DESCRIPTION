@@ -32,8 +32,10 @@ Suggests:
     igraph,
     jsonlite,
     knitr,
+    ragg,
     RcppMeCab,
     rmarkdown,
+    systemfonts,
     testthat (>= 3.0.0),
     xml2
 Config/testthat/edition: 3
