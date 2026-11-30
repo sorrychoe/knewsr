@@ -1,24 +1,26 @@
 # Getting started with knewsr
 
-knewsr는 한국어 뉴스 데이터를 **표준 스키마 → 전처리 → 토큰 테이블 →
-기초 통계** 순서로 다룹니다. 모든 결과는 tibble 또는 sparse
-matrix입니다.
+A Korean version is available as
+[`vignette("getting-started-ko", package = "knewsr")`](https://sorrychoe.github.io/knewsr/articles/getting-started-ko.md).
+
+knewsr handles Korean news data in four steps: **standard schema →
+preprocessing → token table → basic statistics**. Every result is a
+tibble or a sparse matrix.
 
 ``` r
 
 library(knewsr)
 ```
 
-## 1. 읽기
+## 1. Reading
 
-모든 입력은 표준 스키마(`doc_id`, `date`, `source`, `title`, `text`,
-`keyword`)로 바뀝니다.
+Every input is converted to one standard schema: `doc_id`, `date`,
+`source`, `title`, `text` and `keyword`.
 
-파일은
-[`read_news()`](https://sorrychoe.github.io/knewsr/reference/read_news.md)로
-읽습니다. Excel, CSV/TSV(UTF-8, CP949), JSON, JSONL을 받고, 폴더를 주면
-안의 파일을 모두 읽어 합칩니다. BigKinds 내보내기도 같은 함수로
-읽습니다.
+[`read_news()`](https://sorrychoe.github.io/knewsr/reference/read_news.md)
+reads files: Excel, CSV/TSV (UTF-8 or CP949), JSON and JSONL. Given a
+directory, it reads every supported file in it and combines them.
+BigKinds exports are read with the same function.
 
 ``` r
 
@@ -42,11 +44,12 @@ read_news(path)
 #> # ℹ 21 more rows
 ```
 
-이미 메모리에 있는 data.frame은
-[`as_news()`](https://sorrychoe.github.io/knewsr/reference/as_news.md)로
-바꿉니다. 흔한 컬럼명(`headline`, `body`, `content`, `pubDate`, `press`
-등)은 자동으로 찾고, 찾은 결과를 메시지로 알려 줍니다. 자동 인식이
-틀리면 `text = "본문열"`처럼 직접 지정합니다.
+A data frame already in memory is converted with
+[`as_news()`](https://sorrychoe.github.io/knewsr/reference/as_news.md).
+Common column names (`headline`, `body`, `content`, `pubDate`, `press`,
+…) are detected automatically and reported in a message. If detection
+picks the wrong column, name it yourself,
+e.g. `text = "my_body_column"`.
 
 ``` r
 
@@ -80,14 +83,14 @@ news
 #> # ℹ 290 more rows
 ```
 
-## 1-1. 수집
+## 1-1. Collection
 
-네이버 뉴스 검색 API(제목·요약·날짜·링크)와 RSS/Atom 피드에서 바로
-수집할 수 있습니다.
+Articles can be collected directly from the Naver News Search API
+(headline, summary, date and links) and from RSS/Atom feeds.
 
 ``` r
 
-# NAVER_CLIENT_ID, NAVER_CLIENT_SECRET 환경변수 필요
+# needs the NAVER_CLIENT_ID and NAVER_CLIENT_SECRET environment variables
 naver <- collect_naver("기준금리", n = 300)
 ```
 
@@ -104,10 +107,11 @@ collect_rss(system.file("extdata", "sample_rss.xml", package = "knewsr"))
 #> 5 https://www.yna.co.kr/view/… 2026-11-14 연합뉴스 … "한국 … NA    NA      /hom… http…
 ```
 
-## 2. 전처리
+## 2. Preprocessing
 
-[`clean_news()`](https://sorrychoe.github.io/knewsr/reference/clean_news.md)는
-말머리(`[속보]`), 기자 바이라인, 이메일, URL, 특수문자를 지웁니다.
+[`clean_news()`](https://sorrychoe.github.io/knewsr/reference/clean_news.md)
+removes bracketed headers (such as `[속보]`, “breaking”), reporter
+bylines, e-mail addresses, URLs and special characters.
 
 ``` r
 
@@ -128,10 +132,12 @@ summarise_corpus(news, by = "source")
 #> 10 국민일보    20 2026-08-01 2026-08-30
 ```
 
-## 3. 토큰화
+## 3. Tokenization
 
-기본값은 BigKinds `keyword` 컬럼을 쓰는 것이라 형태소 분석기가 필요
-없습니다. `keep`으로 지정한 컬럼은 토큰 테이블에 함께 붙습니다.
+By default,
+[`tokenize_ko()`](https://sorrychoe.github.io/knewsr/reference/tokenize_ko.md)
+splits the BigKinds `keyword` column, so no morphological analyser is
+needed. Columns named in `keep` are carried over to the token table.
 
 ``` r
 
@@ -153,8 +159,8 @@ tokens
 #> # ℹ 63,935 more rows
 ```
 
-본문을 직접 분석하려면 시스템에 MeCab-ko와 mecab-ko-dic을 설치하고
-`RcppMeCab` 패키지를 설치합니다.
+To analyse article bodies directly, install MeCab-ko and mecab-ko-dic on
+your system and the `RcppMeCab` package.
 
 ``` r
 
@@ -162,7 +168,7 @@ options(knewsr.mecab_dic = "/usr/lib/x86_64-linux-gnu/mecab/dic/mecab-ko-dic")
 tokenize_ko(news, field = "text", pos = "noun")
 ```
 
-## 4. 기초 분석
+## 4. Basic analysis
 
 ``` r
 
@@ -228,7 +234,7 @@ ngrams_ko(news, n = 2)
 #> # ℹ 63,635 more rows
 ```
 
-문서-단어 행렬과 공기어:
+Document-term matrices and co-occurrence:
 
 ``` r
 
@@ -267,7 +273,7 @@ cooccurrence(tokens, window = 2, top_n = 30)
 #> # ℹ 321 more rows
 ```
 
-집단 비교(키니스)와 기간별 추이:
+Comparing groups (keyness) and term trends over time:
 
 ``` r
 
@@ -301,33 +307,50 @@ trend
 #> 12 2026-08-31 정부      13
 ```
 
-## 5. 시각화
+## 5. Visualization
 
-시각화 함수는 ggplot 객체를 반환합니다. 한글 글꼴은
-`+ ggplot2::theme(text = ggplot2::element_text(family = "NanumGothic"))`처럼
-지정합니다.
+The plotting functions return ggplot objects. Hangul shows as empty
+boxes when the plot uses a font without Korean glyphs. To avoid that,
+draw with a Korean font installed on your system (e.g. NanumGothic, Noto
+Sans CJK KR, Malgun Gothic on Windows or Apple SD Gothic Neo on macOS),
+either for one plot or for the whole session:
+
+``` r
+
+library(ggplot2)
+# one plot
+plot_terms(count_terms(tokens)) + theme(text = element_text(family = "NanumGothic"))
+# every plot in the session
+theme_set(theme_gray(base_family = "NanumGothic"))
+```
+
+[`systemfonts::system_fonts()`](https://systemfonts.r-lib.org/reference/system_fonts.html)
+lists the installed fonts. When saving files, the ragg devices
+(e.g. `ggsave("plot.png", device = ragg::agg_png)`) find system fonts
+most reliably.
 
 ``` r
 
 plot_terms(count_terms(tokens), top_n = 15)
 ```
 
-![](getting-started_files/figure-html/unnamed-chunk-13-1.png)
+![](getting-started_files/figure-html/unnamed-chunk-14-1.png)
 
 ``` r
 
 plot_keyness(k, top_n = 10)
 ```
 
-![](getting-started_files/figure-html/unnamed-chunk-13-2.png)
+![](getting-started_files/figure-html/unnamed-chunk-14-2.png)
 
 ``` r
 
 plot_trend(trend)
 ```
 
-![](getting-started_files/figure-html/unnamed-chunk-13-3.png)
+![](getting-started_files/figure-html/unnamed-chunk-14-3.png)
 
-[`plot_wordcloud()`](https://sorrychoe.github.io/knewsr/reference/plot_helpers.md)(ggwordcloud)와
-[`plot_network()`](https://sorrychoe.github.io/knewsr/reference/plot_helpers.md)(ggraph,
-igraph)는 해당 패키지가 설치된 경우에 사용할 수 있습니다.
+[`plot_wordcloud()`](https://sorrychoe.github.io/knewsr/reference/plot_helpers.md)
+(ggwordcloud) and
+[`plot_network()`](https://sorrychoe.github.io/knewsr/reference/plot_helpers.md)
+(ggraph, igraph) work when those packages are installed.
