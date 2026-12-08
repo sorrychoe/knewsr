@@ -40,11 +40,20 @@
 #' news <- as_news(president_lee_2026_08)
 #' tokenize_ko(news, keep = "source")
 #'
+<<<<<<< HEAD
 #' \dontrun{
 #' # needs MeCab-ko and mecab-ko-dic on the system
 #' tokenize_ko(news, field = "title", engine = "mecab")
 #' # needs elbird and its model
 #' tokenize_ko(news, field = "title", engine = "kiwi")
+=======
+#' \donttest{
+#' # needs MeCab-ko and mecab-ko-dic on the system (via 'RcppMeCab')
+#' if (requireNamespace("RcppMeCab", quietly = TRUE)) {
+#'   toks <- try(tokenize_ko(news, field = "title"), silent = TRUE)
+#'   if (!inherits(toks, "try-error")) toks
+#' }
+>>>>>>> release
 #' }
 #' @export
 tokenize_ko <- function(news,

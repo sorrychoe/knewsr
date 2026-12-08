@@ -53,6 +53,7 @@ robots.txt disallows automated access to them, so check Naver's terms of
 use before collecting, keep volumes small and keep the \code{delay}.
 }
 \examples{
+<<<<<<< HEAD
 \dontrun{
 news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
 tokenize_ko(news, field = "title")
@@ -60,5 +61,13 @@ tokenize_ko(news, field = "title")
 # headline and body of Naver News articles
 news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 50, content = TRUE)
 tokenize_ko(news, field = "text")
+=======
+\donttest{
+# needs Naver Open API credentials in NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
+if (nzchar(Sys.getenv("NAVER_CLIENT_ID"))) {
+  news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
+  tokenize_ko(news, field = "text")
+}
+>>>>>>> release
 }
 }

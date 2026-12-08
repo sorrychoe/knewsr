@@ -3,12 +3,15 @@ Title: Preprocessing and Basic Text Mining for Korean News
 Version: 0.1.0.9000
 Authors@R:
   person("Jaeseong", "Choe", email = "cjssoote@gmail.com", role = c("aut", "cre"))
-Description: Collects Korean news from the 'Naver' News Search API and RSS or
-    Atom feeds, reads news files (Excel, CSV, JSON) including exports from
-    'BigKinds' <https://www.bigkinds.or.kr/>, automates their preprocessing and
-    computes basic text statistics: term and
-    document frequencies, TF-IDF, sparse document-term matrices, n-grams,
-    co-occurrence, keyness between groups and term trends over time.
+Description: Collects Korean news from the 'Naver' News Search application
+    programming interface (API) and from really simple syndication (RSS) or
+    Atom feeds, reads news files (Excel, comma-separated values (CSV) and
+    JavaScript Object Notation (JSON)) including exports from 'BigKinds'
+    <https://www.bigkinds.or.kr/>, automates their preprocessing and computes
+    basic text statistics: term frequency (TF), document frequency, term
+    frequency-inverse document frequency (TF-IDF), sparse document-term
+    matrices, n-grams, co-occurrence, keyness between groups and term trends
+    over time.
 License: MIT + file LICENSE
 URL: https://sorrychoe.github.io/knewsr/, https://github.com/sorrychoe/knewsr
 BugReports: https://github.com/sorrychoe/knewsr/issues
@@ -33,9 +36,14 @@ Suggests:
     igraph,
     jsonlite,
     knitr,
+<<<<<<< HEAD
     N2H4,
+=======
+    ragg,
+>>>>>>> release
     RcppMeCab,
     rmarkdown,
+    systemfonts,
     testthat (>= 3.0.0),
     xml2
 Additional_repositories: https://mrchypark.r-universe.dev
