@@ -87,8 +87,11 @@ tokenize_ko(news, keep = "source")
 #> 10 01101001.20260831191916001 한겨레 가지        
 #> # ℹ 63,935 more rows
 
-if (FALSE) { # \dontrun{
-# needs MeCab-ko and mecab-ko-dic on the system
-tokenize_ko(news, field = "title")
-} # }
+# \donttest{
+# needs MeCab-ko and mecab-ko-dic on the system (via 'RcppMeCab')
+if (requireNamespace("RcppMeCab", quietly = TRUE)) {
+  toks <- try(tokenize_ko(news, field = "title"), silent = TRUE)
+  if (!inherits(toks, "try-error")) toks
+}
+# }
 ```

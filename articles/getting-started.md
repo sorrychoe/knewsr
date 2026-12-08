@@ -1,7 +1,7 @@
 # Getting started with knewsr
 
-A Korean version is available as
-[`vignette("getting-started-ko", package = "knewsr")`](https://sorrychoe.github.io/knewsr/articles/getting-started-ko.md).
+A Korean version is available on the package website:
+<https://sorrychoe.github.io/knewsr/articles/getting-started-ko.html>.
 
 knewsr handles Korean news data in four steps: **standard schema →
 preprocessing → token table → basic statistics**. Every result is a

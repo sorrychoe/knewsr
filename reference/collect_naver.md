@@ -51,8 +51,11 @@ allows 25,000 calls per day.
 ## Examples
 
 ``` r
-if (FALSE) { # \dontrun{
-news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
-tokenize_ko(news, field = "text")
-} # }
+# \donttest{
+# needs Naver Open API credentials in NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
+if (nzchar(Sys.getenv("NAVER_CLIENT_ID"))) {
+  news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
+  tokenize_ko(news, field = "text")
+}
+# }
 ```
