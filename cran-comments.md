@@ -1,3 +1,18 @@
+## Resubmission
+
+This is a resubmission. In this version I have:
+
+* Written out all acronyms in the Description field (API, RSS, CSV, JSON,
+  TF, TF-IDF).
+* Replaced `\dontrun{}` with `\donttest{}` in the examples of
+  `collect_naver()` and `tokenize_ko()`. The code inside is additionally
+  guarded so it only runs when Naver API credentials or 'RcppMeCab' with a
+  working Korean dictionary are available.
+* Rewritten the vignette `getting-started.Rmd` in English (it was in Korean
+  before, which may be why it could not be read). It executes code on the
+  bundled data. The Korean translation is now a website-only article and is
+  not part of the package.
+
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
@@ -15,7 +30,7 @@
 
 ## Notes for reviewers
 
-* Two examples use `\dontrun{}` because they cannot run unattended:
+* Two examples are wrapped in `\donttest{}` and guarded because they cannot run unattended:
   `collect_naver()` needs personal Naver Open API credentials, and the
   `tokenize_ko(field = "title")` example needs the MeCab-ko system library
   and dictionary (used through the suggested package 'RcppMeCab').

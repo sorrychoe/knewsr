@@ -19,9 +19,12 @@
 #' @return A tibble in the standard news schema with the extra columns
 #'   `query`, `originallink` and `link`.
 #' @examples
-#' \dontrun{
-#' news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
-#' tokenize_ko(news, field = "text")
+#' \donttest{
+#' # needs Naver Open API credentials in NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
+#' if (nzchar(Sys.getenv("NAVER_CLIENT_ID"))) {
+#'   news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
+#'   tokenize_ko(news, field = "text")
+#' }
 #' }
 #' @export
 collect_naver <- function(query, n = 100, sort = c("date", "sim"),
