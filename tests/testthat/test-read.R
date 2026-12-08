@@ -113,3 +113,10 @@ test_that("read_news names the file in the missing-column warning", {
   expect_warning(suppressMessages(read_news(file.path(d, "a.csv"))), "^a\\.csv: ",
                  class = "knewsr_missing_columns")
 })
+
+test_that("timestamps with a UTC offset give the Korean calendar date", {
+  x <- c("Fri, 27 Nov 2026 15:20:00 +0000", "2024-01-31T20:00:00Z",
+         "2026-11-27T22:36:00+09:00", "Mon, 01 Jan 2024 23:00:00 GMT", "2024-01-02 23:00")
+  expect_equal(partial_news(data.frame(text = "t", date = x), quiet = TRUE)$date,
+               as.Date(c("2026-11-28", "2024-02-01", "2026-11-27", "2024-01-02", "2024-01-02")))
+})

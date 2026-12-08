@@ -20,9 +20,12 @@ reference:
   contents:
   - collect_naver
   - collect_rss
+  - rss_feeds
 - title: Preprocessing
   contents:
   - clean_news
+  - normalize_source
+  - dedup_similar
   - stopwords_ko
   - tokenize_ko
   - ngrams_ko
@@ -35,6 +38,9 @@ reference:
   - cooccurrence
   - keyness
   - term_trend
+  - count_articles
+  - kwic_ko
+  - count_dictionary
 - title: Visualization
   contents:
   - plot_helpers

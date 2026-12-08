@@ -70,8 +70,38 @@ summary, date and links) and from RSS/Atom feeds.
 naver <- collect_naver("기준금리", n = 300)
 ```
 
+The search API only returns a short summary. With `content = TRUE`, the
+headline and body of articles hosted on Naver News are read from the article
+pages with the N2H4 package. Naver's robots.txt disallows automated access
+to article pages, so check Naver's terms of use and collect small amounts
+only. knewsr waits `delay` seconds (1 by default) between pages.
+
+```{r, eval = FALSE}
+naver <- collect_naver("기준금리", n = 50, content = TRUE)
+```
+
+For RSS, give feed URLs directly or the keys of the seven built-in outlets
+with `outlet`.
+
+```{r}
+rss_feeds()
+```
+
+```{r, eval = FALSE}
+collect_rss(outlet = c("hani", "khan", "yna"))
+```
+
 ```{r, eval = requireNamespace("xml2", quietly = TRUE)}
 collect_rss(system.file("extdata", "sample_rss.xml", package = "knewsr"))
+```
+
+JoongAng Ilbo, Hankook Ilbo and Maeil Business Newspaper have no usable RSS
+feed and are not in the list. To get their articles, filter the results of
+`collect_naver()` by outlet.
+
+```{r, eval = FALSE}
+naver <- collect_naver("기준금리", n = 1000)
+naver[normalize_source(naver$source) %in% c("중앙일보", "한국일보", "매일경제"), ]
 ```
 
 ## 2. Preprocessing
@@ -82,6 +112,24 @@ reporter bylines, e-mail addresses, URLs and special characters.
 ```{r}
 news <- clean_news(news)
 summarise_corpus(news, by = "source")
+```
+
+When several inputs are combined, one outlet can appear under different
+names (`chosun.com`, `Chosun Ilbo`, `조선일보`). `normalize_source()` maps
+them to one name.
+
+```{r}
+normalize_source(c("chosun.com", "The Chosun Ilbo", "https://www.hani.co.kr/arti/1.html", "연합"))
+```
+
+`dedup_similar()` removes near-duplicate articles, such as wire stories
+republished by several outlets or revised versions of one article. With
+`action = "mark"`, it keeps every article and marks each group in a
+`dup_group` column instead.
+
+```{r}
+news <- dedup_similar(news, field = "title", threshold = 0.8)
+nrow(news)
 ```
 
 ## 3. Tokenization
@@ -95,12 +143,27 @@ tokens <- tokenize_ko(news, keep = "source")
 tokens
 ```
 
-To analyse article bodies directly, install MeCab-ko and mecab-ko-dic on
-your system and the `RcppMeCab` package.
+To analyse titles or bodies directly, choose a morphological analyser with
+`engine`.
+
+| Engine | Package | Setup |
+|---|---|---|
+| `"mecab"` (default) | RcppMeCab | MeCab-ko system library and mecab-ko-dic |
+| `"kiwi"` | elbird | `install.packages("elbird", repos = "https://mrchypark.r-universe.dev")`, then `elbird::get_model()` |
+
+The two analysers can split the same sentence differently, so use one engine
+for a whole analysis. The token table records the engine in its `"engine"`
+attribute.
 
 ```{r, eval = FALSE}
+# MeCab-ko
 options(knewsr.mecab_dic = "/usr/lib/x86_64-linux-gnu/mecab/dic/mecab-ko-dic")
-tokenize_ko(news, field = "text", pos = "noun")
+tokenize_ko(news, field = "text", engine = "mecab")
+
+# Kiwi, set as the default for the session
+options(knewsr.engine = "kiwi")
+tokens_text <- tokenize_ko(news, field = "text", pos = c("NNG", "NNP", "VV"))
+attr(tokens_text, "engine")
 ```
 
 ## 4. Basic analysis
@@ -130,6 +193,32 @@ trend <- term_trend(tokens, news, terms = c("대통령", "정부"), unit = "week
 trend
 ```
 
+Coverage volume over time and keywords in context (KWIC):
+
+```{r}
+volume <- count_articles(news, by = "source", unit = "week")
+volume
+kwic_ko(news, "예산", field = "title", window = 10)
+```
+
+Counting issues or frames with a user-defined dictionary:
+
+```{r}
+dict <- list(
+  economy = c("경제", "예산", "금리", "물가"),
+  diplomacy = c("외교", "한미", "정상회담", "관세")
+)
+count_dictionary(tokens, dict, by = "source")
+```
+
+Topic models are not part of knewsr. The result of `as_dtm()` is a sparse
+matrix that packages such as stm can take directly.
+
+```{r, eval = FALSE}
+corpus <- stm::readCorpus(as_dtm(tokens), type = "Matrix")
+fit <- stm::stm(corpus$documents, corpus$vocab, K = 10)
+```
+
 ## 5. Visualization
 
 The plotting functions return ggplot objects. Hangul shows as empty boxes
@@ -154,6 +243,7 @@ system fonts most reliably.
 plot_terms(count_terms(tokens), top_n = 15)
 plot_keyness(k, top_n = 10)
 plot_trend(trend)
+plot_volume(count_articles(news, unit = "week"))
 ```
 
 `plot_wordcloud()` (ggwordcloud) and `plot_network()` (ggraph, igraph) work

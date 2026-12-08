@@ -11,6 +11,7 @@ tokenize_ko(
   stopwords = stopwords_ko(),
   min_nchar = 2,
   keep = NULL,
+  engine = getOption("knewsr.engine", "mecab"),
   dic = getOption("knewsr.mecab_dic", "")
 )
 }
@@ -30,32 +31,52 @@ such as \code{c("NNG", "NNP", "VV")}. Ignored for \code{field = "keyword"}.}
 \item{keep}{Columns of \code{news} (e.g. \code{"source"}, \code{"date"}) to carry over to
 the token table, for grouped counts and \code{\link[=keyness]{keyness()}}.}
 
+\item{engine}{Morphological analyser for \code{field = "text"} or \code{"title"}:
+\code{"mecab"} or \code{"kiwi"}.}
+
 \item{dic}{Path to the mecab-ko-dic system dictionary, passed to
 \code{\link[RcppMeCab:pos]{RcppMeCab::pos()}} as \code{sys_dic}. \code{""} uses the MeCab default. Set it once
-with \code{options(knewsr.mecab_dic = "...")}.}
+with \code{options(knewsr.mecab_dic = "...")}. Only used by \code{engine = "mecab"}.}
 }
 \value{
 A tibble with \code{doc_id}, the \code{keep} columns and \code{token}, in text
-order.
+order. Its \code{"engine"} attribute records how it was made: \code{"keyword"},
+\code{"mecab"} or \code{"kiwi"}.
 }
 \description{
 Turns a news tibble into a long token table with one row per token.
 }
 \details{
-With \code{field = "keyword"} (the default) the comma-separated BigKinds
-\code{keyword} column is split, which is fast and needs no morphological
-analyser. With \code{field = "text"} or \code{"title"} the text is analysed with
-MeCab-ko through the \pkg{RcppMeCab} package, which needs a system MeCab
+With \code{field = "keyword"} (the default) the comma-separated \code{keyword}
+column (e.g. the keyword lists of BigKinds exports) is split, which is fast
+and needs no morphological analyser. With \code{field = "text"} or \code{"title"}
+the text is analysed by the morphological analyser chosen with \code{engine}:
+\itemize{
+\item \code{"mecab"}: MeCab-ko through \pkg{RcppMeCab}. Needs a system MeCab
 installation and the mecab-ko-dic dictionary.
+\item \code{"kiwi"}: Kiwi through \pkg{elbird}, which needs no system installation
+but a one-time model download with \code{elbird::get_model()}. elbird is not
+on CRAN; install it with
+\code{install.packages("elbird", repos = "https://mrchypark.r-universe.dev")}.
+}
+
+The two analysers can split the same sentence differently, so use one
+engine for a whole analysis. Choose it per call or once per session with
+\code{options(knewsr.engine = "kiwi")}; the default is \code{"mecab"}.
 }
 \examples{
 news <- as_news(president_lee_2026_08)
 tokenize_ko(news, keep = "source")
 
 \donttest{
-# needs MeCab-ko and mecab-ko-dic on the system (via 'RcppMeCab')
+# MeCab-ko: needs MeCab-ko and mecab-ko-dic on the system (via 'RcppMeCab')
 if (requireNamespace("RcppMeCab", quietly = TRUE)) {
-  toks <- try(tokenize_ko(news, field = "title"), silent = TRUE)
+  toks <- try(tokenize_ko(news, field = "title", engine = "mecab"), silent = TRUE)
+  if (!inherits(toks, "try-error")) toks
+}
+# Kiwi: needs 'elbird' and its model (elbird::get_model())
+if (requireNamespace("elbird", quietly = TRUE)) {
+  toks <- try(tokenize_ko(news, field = "title", engine = "kiwi"), silent = TRUE)
   if (!inherits(toks, "try-error")) toks
 }
 }

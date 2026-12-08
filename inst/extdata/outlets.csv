@@ -1,0 +1,14 @@
+key,name,aliases,domains,rss
+chosun,조선일보,조선|Chosun Ilbo|The Chosun Ilbo,chosun.com,https://www.chosun.com/arc/outboundfeeds/rss/?outputType=xml
+joongang,중앙일보,중앙|JoongAng Ilbo|Korea JoongAng Daily,joongang.co.kr|joins.com,
+donga,동아일보,동아|Dong-A Ilbo|The Dong-A Ilbo,donga.com,https://rss.donga.com/total.xml
+hani,한겨레,한겨레신문|Hankyoreh|The Hankyoreh,hani.co.kr,https://www.hani.co.kr/rss/
+khan,경향신문,경향|Kyunghyang Shinmun,khan.co.kr,https://www.khan.co.kr/rss/rssdata/total_news.xml
+hankookilbo,한국일보,Hankook Ilbo,hankookilbo.com,
+seoul,서울신문,Seoul Shinmun,seoul.co.kr,https://www.seoul.co.kr/xml/rss/google_top.xml
+yna,연합뉴스,연합|Yonhap|Yonhap News|Yonhap News Agency,yna.co.kr|yonhapnews.co.kr,https://www.yna.co.kr/rss/news.xml
+hankyung,한국경제,한국경제신문|한경|Hankyung|Korea Economic Daily,hankyung.com,https://www.hankyung.com/feed/all-news
+mk,매일경제,매일경제신문|매경|Maeil Business Newspaper,mk.co.kr,
+kmib,국민일보,Kukmin Ilbo,kmib.co.kr,
+munhwa,문화일보,Munhwa Ilbo,munhwa.com,
+segye,세계일보,Segye Ilbo,segye.com,

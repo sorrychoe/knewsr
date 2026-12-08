@@ -9,7 +9,9 @@ collect_naver(
   n = 100,
   sort = c("date", "sim"),
   client_id = Sys.getenv("NAVER_CLIENT_ID"),
-  client_secret = Sys.getenv("NAVER_CLIENT_SECRET")
+  client_secret = Sys.getenv("NAVER_CLIENT_SECRET"),
+  content = FALSE,
+  delay = 1
 )
 }
 \arguments{
@@ -20,6 +22,11 @@ collect_naver(
 \item{sort}{\code{"date"} for newest first, \code{"sim"} for relevance.}
 
 \item{client_id, client_secret}{Naver Open API credentials.}
+
+\item{content}{If \code{TRUE}, replace the headline and summary of Naver News
+results by the article's headline and body (needs \pkg{N2H4}).}
+
+\item{delay}{Seconds to wait between article pages when \code{content = TRUE}.}
 }
 \value{
 A tibble in the standard news schema with the extra columns
@@ -37,13 +44,24 @@ id and secret, and store them as the environment variables
 \code{NAVER_CLIENT_ID} and \code{NAVER_CLIENT_SECRET} (e.g. in \code{.Renviron}) rather
 than in scripts. The API returns at most 1,000 results per query and
 allows 25,000 calls per day.
+
+With \code{content = TRUE}, the headline and full body of every result hosted
+on Naver News (\code{n.news.naver.com} links) are read from the article page
+with the \pkg{N2H4} package; other results keep the API headline and
+summary. This reads Naver's web pages rather than the API: Naver's
+robots.txt disallows automated access to them, so check Naver's terms of
+use before collecting, keep volumes small and keep the \code{delay}.
 }
 \examples{
 \donttest{
 # needs Naver Open API credentials in NAVER_CLIENT_ID / NAVER_CLIENT_SECRET
 if (nzchar(Sys.getenv("NAVER_CLIENT_ID"))) {
-  news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 300)
-  tokenize_ko(news, field = "text")
+  news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 100)
+  # headline and body of Naver News articles (needs 'N2H4')
+  if (requireNamespace("N2H4", quietly = TRUE)) {
+    news <- collect_naver("\uae30\uc900\uae08\ub9ac", n = 5, content = TRUE)
+  }
+  news
 }
 }
 }

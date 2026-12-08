@@ -41,18 +41,58 @@ test_that("collect_naver stops when results run out", {
   expect_error(collect_naver("x", client_id = "id", client_secret = "s"), "No Naver")
 })
 
+test_that("collect_naver content = TRUE fills headline and body from N2H4", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("N2H4")
+  httr2::local_mocked_responses(function(req) httr2::response_json(body = naver_page(1, 3)))
+  calls <- character()
+  local_mocked_bindings(naver_article = function(url) {
+    calls <<- c(calls, url)
+    if (url == "https://n.news.naver.com/2") stop("page changed")
+    if (url == "https://n.news.naver.com/3") {
+      return(tibble::tibble(title = "page is not news section.", body = "page is not news section."))
+    }
+    tibble::tibble(title = " 원제목 ", body = "기사 본문 전체")
+  })
+  expect_warning(
+    news <- collect_naver("x", n = 3, content = TRUE, delay = 0, client_id = "id", client_secret = "s"),
+    "2 of 3"
+  )
+  expect_equal(calls, paste0("https://n.news.naver.com/", 1:3))
+  expect_equal(news$title, c("원제목", "예산 기사 2 \"속보\"", "예산 기사 3 \"속보\""))
+  expect_equal(news$text[1], "기사 본문 전체")
+  expect_equal(news$text[2], "정부가 예산안 을 발표했다 & 국회")
+})
+
+test_that("collect_naver only reads Naver News pages", {
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("N2H4")
+  page <- naver_page(1, 2)
+  page$items[[2]]$link <- "https://www.news2.co.kr/a/2"
+  httr2::local_mocked_responses(function(req) httr2::response_json(body = page))
+  calls <- character()
+  local_mocked_bindings(naver_article = function(url) {
+    calls <<- c(calls, url)
+    tibble::tibble(title = "t", body = "b")
+  })
+  collect_naver("x", n = 2, content = TRUE, delay = 0, client_id = "id", client_secret = "s")
+  expect_equal(calls, "https://n.news.naver.com/1")
+})
+
 test_that("collect_naver validates input", {
   skip_if_not_installed("httr2")
   expect_error(collect_naver("x", client_id = "", client_secret = ""), "credentials")
   expect_error(collect_naver("", client_id = "id", client_secret = "s"))
   expect_error(collect_naver("x", sort = "bogus", client_id = "id", client_secret = "s"))
+  expect_error(collect_naver("x", content = NA, client_id = "id", client_secret = "s"))
+  expect_error(collect_naver("x", delay = -1, client_id = "id", client_secret = "s"))
 })
 
 test_that("collect_rss reads a real RSS 2.0 feed", {
   skip_if_not_installed("xml2")
   news <- collect_rss(system.file("extdata", "sample_rss.xml", package = "knewsr"))
   expect_equal(nrow(news), 5)
-  expect_equal(unique(news$source), "연합뉴스 최신기사")
+  expect_equal(unique(news$source), "연합뉴스")
   expect_equal(unique(news$date), as.Date("2026-11-14"))
   expect_match(news$doc_id, "^https://www\\.yna\\.co\\.kr/view/")
   expect_equal(news$title[4], "이탈리아, 메타에 1조 과징금…\"이용자 사진에 무단 접근\"")
@@ -105,4 +145,53 @@ test_that("collect_rss validates input", {
   writeLines("<rss><channel><title>t</title></channel></rss>", empty)
   expect_error(collect_rss(empty), "no items")
   expect_error(collect_rss(1))
+})
+
+fixture_feed <- function(key) test_path("fixtures", "rss", paste0(key, ".xml"))
+
+test_that("collect_rss reads the feed of every built-in outlet", {
+  skip_if_not_installed("xml2")
+  feeds <- rss_feeds()
+  for (i in seq_len(nrow(feeds))) {
+    news <- suppressWarnings(collect_rss(fixture_feed(feeds$key[i])))
+    expect_equal(nrow(news), 2, info = feeds$key[i])
+    expect_equal(unique(news$source), feeds$name[i], info = feeds$key[i])
+    expect_match(news$doc_id, "^https://", info = feeds$key[i])
+    expect_false(any(grepl("utm_", news$link)), info = feeds$key[i])
+  }
+})
+
+test_that("collect_rss handles outlet-specific formats", {
+  skip_if_not_installed("xml2")
+  # Chosun: UTC timestamps -> Korean calendar date; body in content:encoded
+  chosun <- collect_rss(fixture_feed("chosun"))
+  expect_equal(chosun$date, as.Date(c("2026-11-28", "2026-11-28")))
+  expect_equal(chosun$text[1], "본문 자리표시")
+  # Kyunghyang: dc:date and utm_* tracking parameters in links
+  khan <- collect_rss(fixture_feed("khan"))
+  expect_equal(khan$link[1], "https://www.khan.co.kr/article/202611272236001/")
+  expect_equal(khan$date[1], as.Date("2026-11-27"))
+  # Hankyoreh: no dates, image-only summaries, non-permalink guids
+  expect_warning(hani <- collect_rss(fixture_feed("hani")), "no dates")
+  expect_true(all(is.na(hani$date)))
+  expect_true(all(is.na(hani$text)))
+  expect_equal(hani$doc_id, hani$link)
+  # Hankyung: no summary at all
+  expect_true(all(is.na(collect_rss(fixture_feed("hankyung"))$text)))
+})
+
+test_that("collect_rss validates outlet keys", {
+  skip_if_not_installed("xml2")
+  expect_error(collect_rss(), "outlet")
+  expect_error(collect_rss(outlet = "joongang"), "Unknown outlet")
+})
+
+test_that("built-in outlet feeds are reachable", {
+  skip_on_cran()
+  skip_if_offline()
+  skip_if_not_installed("xml2")
+  for (key in rss_feeds()$key) {
+    news <- suppressWarnings(collect_rss(outlet = key))
+    expect_gt(nrow(news), 0, label = key)
+  }
 })

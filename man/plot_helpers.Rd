@@ -5,6 +5,7 @@
 \alias{plot_terms}
 \alias{plot_keyness}
 \alias{plot_trend}
+\alias{plot_volume}
 \alias{plot_wordcloud}
 \alias{plot_network}
 \title{Plot helpers}
@@ -14,6 +15,8 @@ plot_terms(counts, top_n = 25, value = "n")
 plot_keyness(k, top_n = 20)
 
 plot_trend(trend)
+
+plot_volume(volume)
 
 plot_wordcloud(counts, top_n = 100, value = "n")
 
@@ -29,6 +32,8 @@ plot_network(cooc, top_n = 50)
 \item{k}{Output of \code{\link[=keyness]{keyness()}}.}
 
 \item{trend}{Output of \code{\link[=term_trend]{term_trend()}}.}
+
+\item{volume}{Output of \code{\link[=count_articles]{count_articles()}}.}
 
 \item{cooc}{Output of \code{\link[=cooccurrence]{cooccurrence()}} with \code{output = "tibble"}.}
 }
@@ -47,6 +52,8 @@ output.
 \item \code{plot_keyness()}: the most distinctive terms on each side of
 \code{\link[=keyness]{keyness()}}.
 \item \code{plot_trend()}: lines of \code{\link[=term_trend]{term_trend()}} output.
+\item \code{plot_volume()}: article counts over time from \code{\link[=count_articles]{count_articles()}},
+one line per group.
 \item \code{plot_wordcloud()}: word cloud via \pkg{ggwordcloud}.
 \item \code{plot_network()}: co-occurrence network of \code{\link[=cooccurrence]{cooccurrence()}} output via
 \pkg{ggraph} and \pkg{igraph}.

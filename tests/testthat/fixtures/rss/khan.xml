@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" version="2.0">
+  <channel>
+    <title>경향신문:전체기사</title>
+    <link>https://www.khan.co.kr</link>
+    <description>경향신문 RSS 서비스 | 전체기사</description>
+    <lastBuildDate>Sat, 28 Nov 2026 00:27:01 +0900</lastBuildDate>
+    <copyright>Copyright (C)1996 Kyunghyang Shinmun, All right reserved.</copyright>
+    <webMaster>webmaster@khan.co.kr (경향신문)</webMaster>
+    <language>ko</language>
+    <item>
+      
+      <title><![CDATA[정부, 연속 야간노동 3일 이하 제한토록 권고 추진…새벽배송 업무는 제외]]></title>
+      <link>https://www.khan.co.kr/article/202611272236001/?utm_source=khan_rss&amp;utm_medium=rss&amp;utm_campaign=total_news</link>
+      <guid>https://www.khan.co.kr/article/202611272236001</guid>
+      <description><![CDATA[<p>요약 자리표시</p>]]></description>
+      <dc:date>2026-11-27T22:36:00+09:00</dc:date>
+      <category><![CDATA[사회 일반]]></category>
+    </item>
+<item>
+      
+      <title><![CDATA[스페인 총선 앞둔 산체스 총리 “자체 조사선 좌파 진영이 이겨···패배 상상 못해”]]></title>
+      <link>https://www.khan.co.kr/article/202611272223001/?utm_source=khan_rss&amp;utm_medium=rss&amp;utm_campaign=total_news</link>
+      <guid>https://www.khan.co.kr/article/202611272223001</guid>
+      <description><![CDATA[<p>요약 자리표시</p>]]></description>
+      <dc:date>2026-11-27T22:23:00+09:00</dc:date>
+      <category><![CDATA[국제 일반]]></category>
+    </item>
+</channel>
+</rss>

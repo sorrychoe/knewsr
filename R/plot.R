@@ -9,6 +9,8 @@
 #' * `plot_keyness()`: the most distinctive terms on each side of
 #'   [keyness()].
 #' * `plot_trend()`: lines of [term_trend()] output.
+#' * `plot_volume()`: article counts over time from [count_articles()],
+#'   one line per group.
 #' * `plot_wordcloud()`: word cloud via \pkg{ggwordcloud}.
 #' * `plot_network()`: co-occurrence network of [cooccurrence()] output via
 #'   \pkg{ggraph} and \pkg{igraph}.
@@ -16,6 +18,7 @@
 #' @param counts Output of [count_terms()] or [tf_idf()].
 #' @param k Output of [keyness()].
 #' @param trend Output of [term_trend()].
+#' @param volume Output of [count_articles()].
 #' @param cooc Output of [cooccurrence()] with `output = "tibble"`.
 #' @param top_n Number of terms (or, for `plot_network()`, edges) to show.
 #' @param value Column of `counts` that sizes the bars or words.
@@ -65,6 +68,23 @@ plot_trend <- function(trend) {
   ggplot2::ggplot(trend, ggplot2::aes(x = .data$date, y = .data$n, colour = .data$token)) +
     ggplot2::geom_line() +
     ggplot2::labs(x = NULL, y = "n", colour = NULL)
+}
+
+#' @rdname plot_helpers
+#' @export
+plot_volume <- function(volume) {
+  need_ggplot()
+  check_cols(volume, c("date", "n"), "volume")
+  by <- setdiff(names(volume), c("date", "n"))
+  if (length(by) > 1) rlang::abort("`volume` must be counted by at most one column.")
+  aes <- if (length(by)) {
+    ggplot2::aes(x = .data$date, y = .data$n, colour = .data[[by]])
+  } else {
+    ggplot2::aes(x = .data$date, y = .data$n)
+  }
+  ggplot2::ggplot(volume, aes) +
+    ggplot2::geom_line() +
+    ggplot2::labs(x = NULL, y = "articles", colour = NULL)
 }
 
 #' @rdname plot_helpers

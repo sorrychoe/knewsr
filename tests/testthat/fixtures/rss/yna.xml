@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"  xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/">
+	<channel>
+		<title><![CDATA[연합뉴스 최신기사]]></title>
+		<link>https://www.yna.co.kr/news</link>
+		<atom:link href="https://www.yna.co.kr/rss/news.xml" rel="self" type="application/rss+xml" />
+		<description><![CDATA[연합뉴스 실시간 최신뉴스입니다]]></description>
+		<language>ko-KR</language>
+		<copyright><![CDATA[저작권자(c) 연합뉴스, 무단 전재-재배포, AI 학습 및 활용 금지]]></copyright>
+		<sy:updatePeriod>hourly</sy:updatePeriod>
+		<sy:updateFrequency>1</sy:updateFrequency>
+		<lastBuildDate>Sat, 28 Nov 2026 00:20:32 +0900</lastBuildDate>
+		<pubDate>Sat, 28 Nov 2026 00:20:32 +0900</pubDate>
+		<item>
+			<title><![CDATA[기니비사우 군정, 민정이양 연기…선거 2년 뒤로]]></title>
+			<link>https://www.yna.co.kr/view/AKR20261128000800099</link>
+			<guid isPermaLink="true">https://www.yna.co.kr/view/AKR20261128000800099</guid>
+			<pubDate>Sat, 28 Nov 2026 00:20:32 +0900</pubDate>
+			
+			<description><![CDATA[<p>요약 자리표시</p>]]></description>
+			
+		</item>
+<item>
+			<title><![CDATA[[알림] 연합뉴스 콘텐츠 저작권 고지]]></title>
+			<link>https://www.yna.co.kr/view/AKR20261128000100011</link>
+			<guid isPermaLink="true">https://www.yna.co.kr/view/AKR20261128000100011</guid>
+			<pubDate>Sat, 28 Nov 2026 00:00:01 +0900</pubDate>
+			
+			<description><![CDATA[<p>요약 자리표시</p>]]></description>
+		</item>
+</channel>
+</rss>
